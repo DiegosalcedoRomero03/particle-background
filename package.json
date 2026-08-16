@@ -1,7 +1,7 @@
 {
   "name": "@diegosalcedoromero/particle-background",
   "type": "module",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "A customizable particle background component for Astro 7.0.0.",
   "license": "MIT",
   "author": "Diego Salcedo",
