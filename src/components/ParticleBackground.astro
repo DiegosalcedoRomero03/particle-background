@@ -4,145 +4,196 @@ interface Props {
     particleColor?: string;
     connectionColor?: string;
     connectionDistance?: number;
-    speed?:number;
+    speed?: number;
     particleSize?: number;
     showConnections?: boolean;
     opacity?: number;
 }
 
 const {
-    particleCount = 45,
-    particleColor = '#ffffff',
+    particleCount = 80,
+    particleColor = "#ffffff",
     connectionColor = "#8b5cf6",
-    connectionDistance = 110,
-    speed = 0.35,
-    particleSize = 1.5,
+    connectionDistance = 150,
+    speed = 0.5,
+    particleSize = 2,
     showConnections = true,
-    opacity = 0.45,
+    opacity = 0.6,
 } = Astro.props;
 ---
 
 <div class="particle-background" aria-hidden="true">
-    <canvas id="particle-canvas"></canvas>
+    <canvas></canvas>
 </div>
 
-<script define:vars={{
-    particleCount,
-    particleColor,
-    connectionColor,
-    connectionDistance,
-    speed,
-    particleSize,
-    showConnections,
-    opacity
-}}>
-    const canvas = document.getElementById('particle-canvas');
-    const ctx = canvas.getContext('2d');
+<script
+    is:inline
+    define:vars={{
+        particleCount,
+        particleColor,
+        connectionColor,
+        connectionDistance,
+        speed,
+        particleSize,
+        showConnections,
+        opacity,
+    }}
+>
+    const containers = document.querySelectorAll(".particle-background");
 
-    let particles = [];
+    containers.forEach((container) => {
+        const canvas = container.querySelector("canvas");
 
-    let width = 0;
-    let height = 0;
-    let dpr = 1;
+        if (!canvas) return;
 
-    function resizeCanvas() {
-        const rect = canvas.getBoundingClientRect();
-        width = rect.width;
-        height = rect.height
+        const ctx = canvas.getContext("2d");
 
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (!ctx) return;
 
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
+        let particles = [];
+        let width = 0;
+        let height = 0;
+        let animationFrame;
 
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
+        function resizeCanvas() {
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
 
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
+            width = rect.width;
+            height = rect.height;
 
-    class Particle {
-        constructor() {
-            this.reset();
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+
+            canvas.style.width = `${width}px`;
+            canvas.style.height = `${height}px`;
+
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            createParticles();
         }
 
-        reset() {
-            this.x = Math.random() * width;
-            this.y = Math.random() * height;
+        class Particle {
+            constructor() {
+                this.reset();
+            }
 
-            this.vx = (Math.random() - 0.5) * speed;
-            this.vy = (Math.random() - 0.5) * speed;
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+
+                this.vx = (Math.random() - 0.5) * speed;
+                this.vy = (Math.random() - 0.5) * speed;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x <= 0 || this.x >= width) {
+                    this.vx *= -1;
+                }
+
+                if (this.y <= 0 || this.y >= height) {
+                    this.vy *= -1;
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+
+                ctx.arc(
+                    this.x,
+                    this.y,
+                    particleSize,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.fillStyle = particleColor;
+                ctx.globalAlpha = opacity;
+
+                ctx.fill();
+
+                ctx.globalAlpha = 1;
+            }
         }
 
-        update() {
-            this.x += this.vx;
-            this.y += this.vy;
+        function createParticles() {
+            particles = [];
 
-            if (this.x <= 0 || this.x >= width)
-                this.vx *= -1;
-            if (this.y <= 0 || this.y >= height)
-                this.vy *= -1;
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
         }
 
-        draw() {
-            ctx.beginPath();
-            ctx.arc(this.x, this.y, particleSize, 0, Math.PI * 2);
-            ctx.fillStyle = particleColor;
-            ctx.globalAlpha = opacity;
-            ctx.fill();
-            ctx.globalAlpha = 1;
-        }
-    }
+        function drawConnections() {
+            if (!showConnections) return;
 
-    function createParticles() {
-        particles = [];
-        for (let i = 0; i < particleCount; i++) {
-            particles.push(new Particle());
-        }
-    }
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
 
-    createParticles();
+                    const distance = Math.sqrt(
+                        dx * dx + dy * dy
+                    );
 
-    function drawConnections() {
-        if (!showConnections) return;
+                    if (distance < connectionDistance) {
+                        ctx.beginPath();
 
-        for (let i = 0; i < particles.length; i++) {
-            for (let j = i + 1; j < particles.length; j++) {
-                const dx = particles[i].x - particles[j].x;
-                const dy = particles[i].y - particles[j].y;
+                        ctx.moveTo(
+                            particles[i].x,
+                            particles[i].y
+                        );
 
-                const distance = Math.sqrt(dx * dx + dy * dy);
+                        ctx.lineTo(
+                            particles[j].x,
+                            particles[j].y
+                        );
 
-                if (distance < connectionDistance) {
-                    ctx.beginPath();
-                    ctx.moveTo(particles[i].x, particles[i].y);
-                    ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = connectionColor;
 
-                    ctx.strokeStyle = connectionColor;
-                    ctx.globalAlpha = (1 - distance / connectionDistance) * opacity;
-                    ctx.stroke();
+                        ctx.globalAlpha =
+                            (1 - distance / connectionDistance) *
+                            opacity;
 
-                    ctx.globalAlpha = 1;
+                        ctx.stroke();
+
+                        ctx.globalAlpha = 1;
+                    }
                 }
             }
         }
-    }
 
-    function animate() {
-        ctx.clearRect(0, 0, width, height);
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
 
-        particles.forEach(particle => {
-            particle.update();
-            particle.draw();
+            particles.forEach((particle) => {
+                particle.update();
+                particle.draw();
+            });
+
+            drawConnections();
+
+            animationFrame = requestAnimationFrame(animate);
+        }
+
+        const resizeObserver = new ResizeObserver(() => {
+            resizeCanvas();
         });
 
-        drawConnections();
+        resizeObserver.observe(container);
 
-        requestAnimationFrame(animate);
-    }
-
-    animate();
-
+        /*
+         * Esperamos al siguiente frame para asegurarnos
+         * de que el layout ya tenga sus dimensiones.
+         */
+        requestAnimationFrame(() => {
+            resizeCanvas();
+            animate();
+        });
+    });
 </script>
 
 <style>
@@ -151,10 +202,9 @@ const {
         inset: 0;
         overflow: hidden;
         pointer-events: none;
-        z-index: 0;
     }
 
-    canvas {
+    .particle-background canvas {
         display: block;
         width: 100%;
         height: 100%;
