@@ -9,7 +9,7 @@ custom colors, speed, size, opacity, and more.
 
 See the particle background in action:
 
-👉 **[Live Demo](https://TU-DOMINIO.com)**
+👉 **[Live Demo]()**
 
 ## 📦 Installation
 
