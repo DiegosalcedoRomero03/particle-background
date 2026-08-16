@@ -11,14 +11,14 @@ interface Props {
 }
 
 const {
-    particleCount = 80,
+    particleCount = 45,
     particleColor = '#ffffff',
     connectionColor = "#8b5cf6",
-    connectionDistance = 150,
-    speed = 0.5,
-    particleSize = 2,
+    connectionDistance = 110,
+    speed = 0.35,
+    particleSize = 1.5,
     showConnections = true,
-    opacity = 0.6,
+    opacity = 0.45,
 } = Astro.props;
 ---
 
@@ -41,13 +41,21 @@ const {
 
     let particles = [];
 
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
     function resizeCanvas() {
-        const dpr = window.devicePixelRation || 1;
+        const rect = canvas.getBoundingClientRect();
+        width = rect.width;
+        height = rect.height
 
-        canvas.width = canvas.offsetWidth * dpr;
-        canvas.height = canvas.offsetHeight * dpr;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-        ctx.scale(dpr, dpr);
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     window.addEventListener("resize", resizeCanvas);
@@ -59,8 +67,8 @@ const {
         }
 
         reset() {
-            this.x = Math.random() * canvas.width;
-            this.y = Math.random() * canvas.height;
+            this.x = Math.random() * width;
+            this.y = Math.random() * height;
 
             this.vx = (Math.random() - 0.5) * speed;
             this.vy = (Math.random() - 0.5) * speed;
@@ -70,9 +78,9 @@ const {
             this.x += this.vx;
             this.y += this.vy;
 
-            if (this.x <= 0 || this.x >= canvas.width)
+            if (this.x <= 0 || this.x >= width)
                 this.vx *= -1;
-            if (this.y <= 0 || this.y >= canvas.height)
+            if (this.y <= 0 || this.y >= height)
                 this.vy *= -1;
         }
 
@@ -121,7 +129,7 @@ const {
     }
 
     function animate() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.clearRect(0, 0, width, height);
 
         particles.forEach(particle => {
             particle.update();
@@ -143,6 +151,7 @@ const {
         inset: 0;
         overflow: hidden;
         pointer-events: none;
+        z-index: 0;
     }
 
     canvas {
