@@ -6,7 +6,11 @@ import ParticleBackground from "../components/ParticleBackground.astro";
 <Layout>
     <main class="landing">
         <div class="background">
-            <ParticleBackground />
+            <ParticleBackground 
+				particleCount={500}
+				particleColor="#25f657"
+				connectionColor="#f5f789"
+			/>
         </div>
 
 		<!-- Aquí vamos a colocar el herder -->
@@ -39,7 +43,7 @@ import ParticleBackground from "../components/ParticleBackground.astro";
 
                 <div class="actions">
                     <a
-                        href=""
+                        href="https://github.com/DiegosalcedoRomero03/particle-background"
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label="View particle background on GitHub"
